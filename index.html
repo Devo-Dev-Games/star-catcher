@@ -1,0 +1,18 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no"><title>Star Catcher</title>
+<style>body{margin:0;background:#0b1020;color:#fff;font-family:sans-serif;text-align:center;touch-action:none}canvas{background:#131a33;max-width:100%;border:2px solid #3b4a8a;margin-top:8px}</style></head><body>
+<div>Star Catcher: drag or use arrow keys. Catch stars, dodge rocks.</div><canvas id=c width=360 height=520></canvas>
+<script>
+const c=document.getElementById('c'),x=c.getContext('2d');let p,items,score,lives,t,over,best=+localStorage.best||0;
+function reset(){p=180;items=[];score=0;lives=3;t=0;over=false}reset();
+const keys={};onkeydown=e=>{keys[e.key]=1;if(over&&e.key==' ')reset()};onkeyup=e=>keys[e.key]=0;
+function mv(e){const r=c.getBoundingClientRect(),px=(e.touches?e.touches[0].clientX:e.clientX);p=(px-r.left)*360/r.width}
+c.addEventListener('mousemove',mv);c.addEventListener('touchmove',e=>{e.preventDefault();mv(e)},{passive:false});c.addEventListener('touchstart',e=>{if(over)reset();mv(e)});c.onclick=()=>{if(over)reset()};
+function loop(){t++;if(!over){if(keys.ArrowLeft)p-=6;if(keys.ArrowRight)p+=6;p=Math.max(20,Math.min(340,p));
+if(t%Math.max(14,40-score/5|0)==0)items.push({x:Math.random()*320+20,y:-10,s:Math.random()<.7,v:2+score/40+Math.random()*2});
+items.forEach(i=>i.y+=i.v);items=items.filter(i=>{if(i.y>490&&i.y<530&&Math.abs(i.x-p)<28){if(i.s)score++;else lives--;return false}return i.y<540});
+if(lives<=0){over=true;best=Math.max(best,score);localStorage.best=best}}
+x.clearRect(0,0,360,520);items.forEach(i=>{x.font='24px serif';x.fillText(i.s?'⭐':'🪨',i.x-12,i.y)});
+x.fillStyle='#6cf';x.fillRect(p-28,500,56,12);x.fillStyle='#fff';x.font='16px sans-serif';x.fillText('Score '+score+'  Lives '+'❤'.repeat(Math.max(lives,0))+'  Best '+best,70,24);
+if(over){x.font='28px sans-serif';x.fillText('Game over',110,240);x.font='16px sans-serif';x.fillText('Tap or press space to retry',90,270)}
+requestAnimationFrame(loop)}loop();
+</script></body></html>
